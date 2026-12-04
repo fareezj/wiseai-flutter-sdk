@@ -39,11 +39,12 @@ await plugin.performEkyc(
       : IosMyKadEkycConfig(apiToken: token, apiURL: url),
 );
 
-// Passport (optionally NFC) eKYC
-await plugin.performPassportNFCEkyc(
+// Passport eKYC — OCR + face. Set isNFC: true to add the NFC chip read
+// (and isNFCSkippable: true to let the user skip it if the read fails).
+await plugin.performPassportEkyc(
   Platform.isAndroid
-      ? AndroidPassportEkycConfig(apiToken: token, apiURL: url)
-      : IosPassportEkycConfig(apiToken: token, apiURL: url, isNFC: true),
+      ? AndroidPassportEkycConfig(apiToken: token, apiURL: url, isNFC: false)
+      : IosPassportEkycConfig(apiToken: token, apiURL: url, isNFC: false),
 );
 
 // Face Verify against a reference image
@@ -57,7 +58,7 @@ await plugin.performFaceVerify(
 plugin.dispose();
 ```
 
-See `example/lib` for a full runnable demo (MyKad, Passport NFC, and Face Verify
+See `example/lib` for a full runnable demo (MyKad, Passport, Passport NFC, and Face Verify
 pages with EN/BM language switching).
 
 ## Bridge contract

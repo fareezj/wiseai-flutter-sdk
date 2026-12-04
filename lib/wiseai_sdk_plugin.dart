@@ -47,11 +47,24 @@ class WiseaiSdkPlugin {
     );
   }
 
-  Future<void> performPassportNFCEkyc(PassportEkycConfig config) {
+  /// Start a Passport eKYC flow. Set `isNFC` on the config to add the NFC
+  /// chip-read step; otherwise it runs passport OCR + face only.
+  Future<void> performPassportEkyc(PassportEkycConfig config) {
     return _invoke(
-      'performPassportNFCEkyc',
+      'performPassportEkyc',
       () => WiseaiSdkPluginPlatform.instance
-          .performPassportNFCEkyc(_buildPassportArgs(config)),
+          .performPassportEkyc(_buildPassportArgs(config)),
+    );
+  }
+
+  /// Legacy entry point. On Android this always forces NFC on (the previous
+  /// behaviour); on iOS it honours `IosPassportEkycConfig.isNFC`.
+  @Deprecated('Use performPassportEkyc with isNFC on the config instead.')
+  Future<void> performPassportNFCEkyc(PassportEkycConfig config) {
+    return performPassportEkyc(
+      config is AndroidPassportEkycConfig
+          ? config.copyWith(isNFC: true)
+          : config,
     );
   }
 
@@ -89,14 +102,19 @@ class WiseaiSdkPlugin {
   Map<String, dynamic> _buildPassportArgs(PassportEkycConfig config) {
     final args = _commonArgs(config);
     if (config is AndroidPassportEkycConfig) {
+      args['isNFC'] = config.isNFC;
+      args['isNFCSkippable'] = config.isNFCSkippable;
+      args['nfcTimeoutSeconds'] = config.nfcTimeoutSeconds;
       args['isEncrypt'] = config.isEncrypt;
       args['isExportFace'] = config.isExportFace;
       args['isActiveLiveness'] = config.isActiveLiveness;
     } else if (config is IosPassportEkycConfig) {
       args['isNFC'] = config.isNFC;
+      args['isNFCSkippable'] = config.isNFCSkippable;
       args['isEncrypt'] = config.isEncrypt;
       args['isExportDoc'] = config.isExportDoc;
       args['isExportFace'] = config.isExportFace;
+      args['isActiveLiveness'] = config.isActiveLiveness;
     }
     return args;
   }

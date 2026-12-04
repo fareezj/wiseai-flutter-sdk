@@ -50,9 +50,9 @@ abstract class WiseaiSdkPluginPlatform extends PlatformInterface {
 
   /// Start a Passport (optionally NFC) eKYC flow. Fire-and-forget — the
   /// result arrives later on [bridgeEvents].
-  Future<void> performPassportNFCEkyc(Map<String, dynamic> args) {
+  Future<void> performPassportEkyc(Map<String, dynamic> args) {
     throw UnimplementedError(
-      'performPassportNFCEkyc() has not been implemented.',
+      'performPassportEkyc() has not been implemented.',
     );
   }
 

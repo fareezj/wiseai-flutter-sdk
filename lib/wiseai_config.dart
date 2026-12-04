@@ -143,8 +143,21 @@ abstract class PassportEkycConfig extends WiseAIConfig {
 }
 
 /// Passport eKYC configuration for Android.
+///
+/// [isNFC] picks the SDK activity:
+/// - `false` → `Ekyc` with `ID_TYPE = PASSPORT` (OCR + face).
+/// - `true`  → `PassportNFCEkyc` (OCR + NFC chip read + face).
 @immutable
 class AndroidPassportEkycConfig extends PassportEkycConfig {
+  final bool isNFC;
+
+  /// Let the user skip the NFC step if the chip read fails or times out.
+  /// Only used when [isNFC] is `true`.
+  final bool isNFCSkippable;
+
+  /// NFC chip-read timeout in seconds. Only used when [isNFC] is `true`.
+  final int nfcTimeoutSeconds;
+
   final bool isEncrypt;
   final bool isExportFace;
   final bool isActiveLiveness;
@@ -154,6 +167,9 @@ class AndroidPassportEkycConfig extends PassportEkycConfig {
     required super.apiURL,
     super.language = 'EN',
     super.extraParam,
+    this.isNFC = false,
+    this.isNFCSkippable = false,
+    this.nfcTimeoutSeconds = 15,
     this.isEncrypt = false,
     this.isExportFace = true,
     this.isActiveLiveness = false,
@@ -164,6 +180,9 @@ class AndroidPassportEkycConfig extends PassportEkycConfig {
     String? apiURL,
     String? language,
     Map<String, String>? extraParam,
+    bool? isNFC,
+    bool? isNFCSkippable,
+    int? nfcTimeoutSeconds,
     bool? isEncrypt,
     bool? isExportFace,
     bool? isActiveLiveness,
@@ -173,6 +192,9 @@ class AndroidPassportEkycConfig extends PassportEkycConfig {
       apiURL: apiURL ?? this.apiURL,
       language: language ?? this.language,
       extraParam: extraParam ?? this.extraParam,
+      isNFC: isNFC ?? this.isNFC,
+      isNFCSkippable: isNFCSkippable ?? this.isNFCSkippable,
+      nfcTimeoutSeconds: nfcTimeoutSeconds ?? this.nfcTimeoutSeconds,
       isEncrypt: isEncrypt ?? this.isEncrypt,
       isExportFace: isExportFace ?? this.isExportFace,
       isActiveLiveness: isActiveLiveness ?? this.isActiveLiveness,
@@ -181,12 +203,20 @@ class AndroidPassportEkycConfig extends PassportEkycConfig {
 }
 
 /// Passport eKYC configuration for iOS.
+///
+/// Maps to `WiseAiApp.performPassportEkyc(...)`; [isNFC] toggles the NFC
+/// chip-read step.
 @immutable
 class IosPassportEkycConfig extends PassportEkycConfig {
   final bool isNFC;
+
+  /// Let the user skip the NFC step. Only used when [isNFC] is `true`.
+  final bool isNFCSkippable;
+
   final bool isEncrypt;
   final bool isExportDoc;
   final bool isExportFace;
+  final bool isActiveLiveness;
 
   const IosPassportEkycConfig({
     required super.apiToken,
@@ -194,9 +224,11 @@ class IosPassportEkycConfig extends PassportEkycConfig {
     super.language = 'EN',
     super.extraParam,
     this.isNFC = false,
+    this.isNFCSkippable = false,
     this.isEncrypt = false,
     this.isExportDoc = false,
     this.isExportFace = true,
+    this.isActiveLiveness = false,
   });
 
   IosPassportEkycConfig copyWith({
@@ -205,9 +237,11 @@ class IosPassportEkycConfig extends PassportEkycConfig {
     String? language,
     Map<String, String>? extraParam,
     bool? isNFC,
+    bool? isNFCSkippable,
     bool? isEncrypt,
     bool? isExportDoc,
     bool? isExportFace,
+    bool? isActiveLiveness,
   }) {
     return IosPassportEkycConfig(
       apiToken: apiToken ?? this.apiToken,
@@ -215,9 +249,11 @@ class IosPassportEkycConfig extends PassportEkycConfig {
       language: language ?? this.language,
       extraParam: extraParam ?? this.extraParam,
       isNFC: isNFC ?? this.isNFC,
+      isNFCSkippable: isNFCSkippable ?? this.isNFCSkippable,
       isEncrypt: isEncrypt ?? this.isEncrypt,
       isExportDoc: isExportDoc ?? this.isExportDoc,
       isExportFace: isExportFace ?? this.isExportFace,
+      isActiveLiveness: isActiveLiveness ?? this.isActiveLiveness,
     );
   }
 }

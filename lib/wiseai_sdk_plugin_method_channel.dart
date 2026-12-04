@@ -37,8 +37,8 @@ class MethodChannelWiseaiSdkPlugin extends WiseaiSdkPluginPlatform {
   }
 
   @override
-  Future<void> performPassportNFCEkyc(Map<String, dynamic> args) {
-    return methodChannel.invokeMethod('performPassportNFCEkyc', args);
+  Future<void> performPassportEkyc(Map<String, dynamic> args) {
+    return methodChannel.invokeMethod('performPassportEkyc', args);
   }
 
   @override

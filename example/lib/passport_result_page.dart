@@ -6,8 +6,13 @@ import 'package:wiseai_sdk_plugin/wiseai_sdk_plugin.dart';
 
 class PassportResultPage extends StatefulWidget {
   final String language;
+  final bool isNFC;
 
-  const PassportResultPage({super.key, required this.language});
+  const PassportResultPage({
+    super.key,
+    required this.language,
+    this.isNFC = false,
+  });
 
   @override
   State<PassportResultPage> createState() => _PassportResultPageState();
@@ -42,6 +47,7 @@ class _PassportResultPageState extends State<PassportResultPage> {
             apiToken: "YOUR_API_TOKEN",
             apiURL: "YOUR_API_URL",
             language: widget.language,
+            isNFC: widget.isNFC,
             isEncrypt: false,
             isExportFace: true,
             isActiveLiveness: false,
@@ -50,12 +56,12 @@ class _PassportResultPageState extends State<PassportResultPage> {
             apiToken: "YOUR_API_TOKEN",
             apiURL: "YOUR_API_URL",
             language: widget.language,
-            isNFC: true,
+            isNFC: widget.isNFC,
             isEncrypt: false,
             isExportDoc: false,
             isExportFace: true,
           );
-    _wiseaiSdkPlugin.performPassportNFCEkyc(config);
+    _wiseaiSdkPlugin.performPassportEkyc(config);
   }
 
   void _showResultDialog(EkycResult result) {
@@ -74,10 +80,16 @@ class _PassportResultPageState extends State<PassportResultPage> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Session ID:', style: TextStyle(fontWeight: FontWeight.bold)),
+            const Text(
+              'Session ID:',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
             Text(result.sessionId.isEmpty ? 'N/A' : result.sessionId),
             const SizedBox(height: 10),
-            const Text('Status:', style: TextStyle(fontWeight: FontWeight.bold)),
+            const Text(
+              'Status:',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
             Text(result.status.name.toUpperCase()),
           ],
         ),
@@ -99,14 +111,22 @@ class _PassportResultPageState extends State<PassportResultPage> {
   }
 
   Widget _buildImageSection(String? base64Image, String label) {
-    if (base64Image == null || base64Image.isEmpty) return const SizedBox.shrink();
+    if (base64Image == null || base64Image.isEmpty)
+      return const SizedBox.shrink();
     try {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 10),
-          Image.memory(base64Decode(base64Image), height: 200, fit: BoxFit.contain),
+          Image.memory(
+            base64Decode(base64Image),
+            height: 200,
+            fit: BoxFit.contain,
+          ),
           const SizedBox(height: 20),
         ],
       );
@@ -119,7 +139,11 @@ class _PassportResultPageState extends State<PassportResultPage> {
     if (value == null) return const SizedBox.shrink();
 
     final String displayValue = value is List
-        ? value.whereType<Object>().map((e) => e.toString()).where((s) => s.isNotEmpty).join(', ')
+        ? value
+              .whereType<Object>()
+              .map((e) => e.toString())
+              .where((s) => s.isNotEmpty)
+              .join(', ')
         : value.toString();
 
     if (displayValue.isEmpty) return const SizedBox.shrink();
@@ -131,15 +155,25 @@ class _PassportResultPageState extends State<PassportResultPage> {
         children: [
           SizedBox(
             width: 150,
-            child: Text(label, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            child: Text(
+              label,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            ),
           ),
-          Expanded(child: Text(displayValue, style: const TextStyle(fontSize: 16))),
+          Expanded(
+            child: Text(displayValue, style: const TextStyle(fontSize: 16)),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildErrorView(EkycResult result, {required IconData icon, required Color color, required String title}) {
+  Widget _buildErrorView(
+    EkycResult result, {
+    required IconData icon,
+    required Color color,
+    required String title,
+  }) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24.0),
@@ -148,19 +182,33 @@ class _PassportResultPageState extends State<PassportResultPage> {
           children: [
             Icon(icon, size: 64, color: color),
             const SizedBox(height: 20),
-            Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            Text(
+              title,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             if (result.errorCode != null)
-              Text('Error Code: ${result.errorCode}',
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              Text(
+                'Error Code: ${result.errorCode}',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             if (result.errorMessage != null) ...[
               const SizedBox(height: 8),
-              Text(result.errorMessage!, style: const TextStyle(fontSize: 16), textAlign: TextAlign.center),
+              Text(
+                result.errorMessage!,
+                style: const TextStyle(fontSize: 16),
+                textAlign: TextAlign.center,
+              ),
             ],
             if (result.sessionId.isNotEmpty) ...[
               const SizedBox(height: 16),
-              Text('Session ID: ${result.sessionId}',
-                  style: TextStyle(fontSize: 14, color: Colors.grey[600])),
+              Text(
+                'Session ID: ${result.sessionId}',
+                style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+              ),
             ],
             const SizedBox(height: 24),
             ExpansionTile(
@@ -172,7 +220,10 @@ class _PassportResultPageState extends State<PassportResultPage> {
                   color: Colors.grey[900],
                   child: SelectableText(
                     _formatJson(result.rawData),
-                    style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                    style: const TextStyle(
+                      fontFamily: 'monospace',
+                      fontSize: 12,
+                    ),
                   ),
                 ),
               ],
@@ -191,7 +242,7 @@ class _PassportResultPageState extends State<PassportResultPage> {
           children: [
             CircularProgressIndicator(),
             SizedBox(height: 20),
-            Text('Processing Passport NFC eKYC...', style: TextStyle(fontSize: 18)),
+            Text('Processing Passport eKYC...', style: TextStyle(fontSize: 18)),
           ],
         ),
       );
@@ -202,11 +253,19 @@ class _PassportResultPageState extends State<PassportResultPage> {
 
     switch (result.status) {
       case EkycStatus.sdkError:
-        return _buildErrorView(result,
-            icon: Icons.error_outline, color: Colors.red, title: 'Passport eKYC Error');
+        return _buildErrorView(
+          result,
+          icon: Icons.error_outline,
+          color: Colors.red,
+          title: 'Passport eKYC Error',
+        );
       case EkycStatus.bridgeError:
-        return _buildErrorView(result,
-            icon: Icons.warning_amber, color: Colors.red, title: 'Bridge Error');
+        return _buildErrorView(
+          result,
+          icon: Icons.warning_amber,
+          color: Colors.red,
+          title: 'Bridge Error',
+        );
       case EkycStatus.cancelled:
         return const Center(
           child: Column(
@@ -214,8 +273,10 @@ class _PassportResultPageState extends State<PassportResultPage> {
             children: [
               Icon(Icons.cancel_outlined, size: 64, color: Colors.orange),
               SizedBox(height: 20),
-              Text('eKYC Cancelled',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              Text(
+                'eKYC Cancelled',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
             ],
           ),
         );
@@ -227,7 +288,8 @@ class _PassportResultPageState extends State<PassportResultPage> {
   Widget _buildSuccessView(EkycResult result) {
     final parsed = result.parsed ?? {};
     final passportData = parsed['passport']?['data'] as Map<String, dynamic>?;
-    final nfcRecord = parsed['passport_nfc']?['passportNFCRecord'] as Map<String, dynamic>?;
+    final nfcRecord =
+        parsed['passport_nfc']?['passportNFCRecord'] as Map<String, dynamic>?;
     final matching = parsed['matchingResult']?['data'] as Map<String, dynamic>?;
 
     return SingleChildScrollView(
@@ -236,16 +298,24 @@ class _PassportResultPageState extends State<PassportResultPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (passportData?['faceImageBase64'] != null)
-            _buildImageSection(passportData!['faceImageBase64'], 'Passport Photo'),
+            _buildImageSection(
+              passportData!['faceImageBase64'],
+              'Passport Photo',
+            ),
           if (passportData?['documentImageBase64'] != null)
-            _buildImageSection(passportData!['documentImageBase64'], 'Passport Document'),
+            _buildImageSection(
+              passportData!['documentImageBase64'],
+              'Passport Document',
+            ),
           if (nfcRecord?['faceImageBase64'] != null)
             _buildImageSection(nfcRecord!['faceImageBase64'], 'NFC Chip Photo'),
           if (matching?['faceImageBase64'] != null)
             _buildImageSection(matching!['faceImageBase64'], 'Captured Face'),
 
-          const Text('Passport Information (OCR)',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+          const Text(
+            'Passport Information (OCR)',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 10),
           const Divider(),
 
@@ -266,8 +336,10 @@ class _PassportResultPageState extends State<PassportResultPage> {
           if (nfcRecord != null) ...[
             const Divider(),
             const SizedBox(height: 10),
-            const Text('Passport NFC Data',
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+            const Text(
+              'Passport NFC Data',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 10),
             _buildInfoRow('Surname', nfcRecord['surname']),
             _buildInfoRow('Serial Number', nfcRecord['serialNumber']),
@@ -282,26 +354,40 @@ class _PassportResultPageState extends State<PassportResultPage> {
           const Divider(),
           const SizedBox(height: 10),
 
-          const Text('Verification Results',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+          const Text(
+            'Verification Results',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 10),
 
-          _buildInfoRow('Liveness Detected', parsed['livenessDetected']?.toString()),
+          _buildInfoRow(
+            'Liveness Detected',
+            parsed['livenessDetected']?.toString(),
+          ),
           _buildInfoRow('Face Match', parsed['faceIsMatch']?.toString()),
-          _buildInfoRow('Passport Valid', parsed['passportIsValid']?.toString()),
+          _buildInfoRow(
+            'Passport Valid',
+            parsed['passportIsValid']?.toString(),
+          ),
 
           if (matching?['confidence'] != null)
-            _buildInfoRow('Face Matching Score',
-                '${(matching!['confidence'] as num).toStringAsFixed(2)}%'),
+            _buildInfoRow(
+              'Face Matching Score',
+              '${(matching!['confidence'] as num).toStringAsFixed(2)}%',
+            ),
           if (matching?['passportVsFaceConfidence'] != null)
-            _buildInfoRow('Passport vs Face Confidence',
-                '${(matching!['passportVsFaceConfidence'] as num).toStringAsFixed(2)}%'),
+            _buildInfoRow(
+              'Passport vs Face Confidence',
+              '${(matching!['passportVsFaceConfidence'] as num).toStringAsFixed(2)}%',
+            ),
 
           const SizedBox(height: 30),
 
           ExpansionTile(
-            title: const Text('Raw JSON Response',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            title: const Text(
+              'Raw JSON Response',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             children: [
               Container(
                 width: double.infinity,
@@ -330,7 +416,11 @@ class _PassportResultPageState extends State<PassportResultPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Passport NFC eKYC Result')),
+      appBar: AppBar(
+        title: Text(
+          widget.isNFC ? 'Passport NFC eKYC Result' : 'Passport eKYC Result',
+        ),
+      ),
       body: _buildResultContent(),
     );
   }

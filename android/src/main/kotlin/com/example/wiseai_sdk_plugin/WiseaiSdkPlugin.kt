@@ -65,6 +65,7 @@ class WiseaiSdkPlugin :
     private val ACTIVITY_EKYC = 1001
     private val ACTIVITY_PASSPORT_NFC_EKYC = 1002
     private val ACTIVITY_FACE_VERIFY = 1003
+    private val ACTIVITY_PASSPORT_EKYC = 1004
     private val TAG = "WiseAiBridge"
 
     private lateinit var methodChannel: MethodChannel
@@ -144,8 +145,8 @@ class WiseaiSdkPlugin :
                 performMykadEkyc(call.arguments as? Map<String, Any> ?: emptyMap())
                 result.success(null)
             }
-            "performPassportNFCEkyc" -> {
-                performPassportNFCEkyc(call.arguments as? Map<String, Any> ?: emptyMap())
+            "performPassportEkyc" -> {
+                performPassportEkyc(call.arguments as? Map<String, Any> ?: emptyMap())
                 result.success(null)
             }
             "performFaceVerify" -> {
@@ -207,7 +208,7 @@ class WiseaiSdkPlugin :
         })
     }
 
-    private fun performPassportNFCEkyc(args: Map<String, Any>) {
+    private fun performPassportEkyc(args: Map<String, Any>) {
         val currentActivity = activity
         if (currentActivity == null) {
             sendBridgeError("Activity not available")
@@ -218,6 +219,11 @@ class WiseaiSdkPlugin :
         val apiURL = args["apiURL"] as? String ?: ""
         val language = args["language"] as? String ?: "EN"
         ifEncryption = args["isEncrypt"] as? Boolean ?: false
+        val isNFC = args["isNFC"] as? Boolean ?: false
+        val isNFCSkippable = args["isNFCSkippable"] as? Boolean ?: false
+        val nfcTimeoutSeconds = (args["nfcTimeoutSeconds"] as? Number)?.toInt() ?: 15
+        val isExportFace = args["isExportFace"] as? Boolean ?: true
+        val isActiveLiveness = args["isActiveLiveness"] as? Boolean ?: false
         val extraParamMap = args["extraParam"] as? Map<String, String>
 
         val extraParam = JsonObject()
@@ -227,20 +233,40 @@ class WiseaiSdkPlugin :
         // or initialize SDK with extraParam
         // wiseAiApp.initWithExtraParam(currentActivity, apiToken, apiURL, extraParam)
 
-        val intent = Intent(currentActivity, PassportNFCEkyc::class.java).apply {
-            putExtra("COUNTRY_CODE", "")
-            putExtra("ID_TYPE", "PASSPORT")
-            putExtra("EXPORT_FACE", true)
-            putExtra("TIMEOUT_PERIOD", 15)
-            putExtra("CAMERA_FACING", "FRONT")
-            putExtra("IF_ENCRYPTION", ifEncryption)
-            putExtra("LANGUAGE_CODE", language)
+        // Activity choice selects the mode (per WiseAI Android docs):
+        //   PassportNFCEkyc → OCR + NFC + face
+        //   Ekyc + ID_TYPE=PASSPORT → OCR + face
+        val intent: Intent
+        val requestCode: Int
+        if (isNFC) {
+            intent = Intent(currentActivity, PassportNFCEkyc::class.java).apply {
+                putExtra("COUNTRY_CODE", "")
+                putExtra("ID_TYPE", "PASSPORT")
+                putExtra("EXPORT_FACE", isExportFace)
+                putExtra("TIMEOUT_PERIOD", nfcTimeoutSeconds)
+                putExtra("IS_NFC_SKIPPABLE", isNFCSkippable)
+                putExtra("CAMERA_FACING", "FRONT")
+                putExtra("IF_ENCRYPTION", ifEncryption)
+                putExtra("LANGUAGE_CODE", language)
+                putExtra("ACTIVATE_ACTIVE_LIVENESS", isActiveLiveness)
+            }
+            requestCode = ACTIVITY_PASSPORT_NFC_EKYC
+        } else {
+            intent = Intent(currentActivity, Ekyc::class.java).apply {
+                putExtra("ID_TYPE", "PASSPORT")
+                putExtra("EXPORT_FACE", isExportFace)
+                putExtra("CAMERA_FACING", "FRONT")
+                putExtra("IF_ENCRYPTION", ifEncryption)
+                putExtra("LANGUAGE_CODE", language)
+                putExtra("ACTIVATE_ACTIVE_LIVENESS", isActiveLiveness)
+            }
+            requestCode = ACTIVITY_PASSPORT_EKYC
         }
 
         WiseAiApp.startNewSession(ifEncryption, object : SessionCallback {
             override fun onComplete(data: Any?) {
                 handleSessionCallback(data)
-                currentActivity.startActivityForResult(intent, ACTIVITY_PASSPORT_NFC_EKYC)
+                currentActivity.startActivityForResult(intent, requestCode)
             }
             override fun onError(exception: String) {
                 sendBridgeError(exception)
@@ -304,6 +330,7 @@ class WiseaiSdkPlugin :
         when (requestCode) {
             ACTIVITY_EKYC,
             ACTIVITY_PASSPORT_NFC_EKYC,
+            ACTIVITY_PASSPORT_EKYC,
             ACTIVITY_FACE_VERIFY -> {
                 handleSdkActivityResult(resultCode, data)
                 return true

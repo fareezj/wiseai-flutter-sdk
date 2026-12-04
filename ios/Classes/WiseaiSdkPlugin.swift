@@ -88,8 +88,8 @@ public class WiseaiSdkPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
     case "performMykadEkyc":
       performMykadEkyc(args: args)
       result(nil)
-    case "performPassportNFCEkyc":
-      performPassportNFCEkyc(args: args)
+    case "performPassportEkyc":
+      performPassportEkyc(args: args)
       result(nil)
     case "performFaceVerify":
       performFaceVerify(args: args)
@@ -134,12 +134,16 @@ public class WiseaiSdkPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
     }
   }
 
-  private func performPassportNFCEkyc(args: [String: Any]) {
+  private func performPassportEkyc(args: [String: Any]) {
     let apiToken = args["apiToken"] as? String ?? ""
     let apiURL = args["apiURL"] as? String ?? ""
     let language = args["language"] as? String ?? "EN"
     let isNFC = args["isNFC"] as? Bool ?? false
+    let isNFCSkippable = args["isNFCSkippable"] as? Bool ?? false
     let isEncrypt = args["isEncrypt"] as? Bool ?? false
+    let isActiveLiveness = args["isActiveLiveness"] as? Bool ?? false
+    let isExportDoc = args["isExportDoc"] as? Bool ?? false
+    let isExportFace = args["isExportFace"] as? Bool ?? false
 
     wiseAiApp = WiseAiApp(ekycApiToken: apiToken, ekycApiURL: apiURL)
     // or initialize SDK with extraParam
@@ -147,7 +151,14 @@ public class WiseaiSdkPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
     // wiseAiApp = WiseAiApp(ekycApiToken: apiToken, ekycApiURL: apiURL, extraParam: extraParam)
     wiseAiApp?.delegate = delegateHandler
     wiseAiApp?.setLanguage(language)
-    wiseAiApp?.performPassportEkyc(isEncrypt: isEncrypt, isNFC: isNFC)
+    wiseAiApp?.performPassportEkyc(
+      isEncrypt: isEncrypt,
+      isNFC: isNFC,
+      isNFCSkippable: isNFCSkippable,
+      isActiveLiveness: isActiveLiveness,
+      isExportDoc: isExportDoc,
+      isExportFace: isExportFace
+    )
   }
 
   private func performFaceVerify(args: [String: Any]) {

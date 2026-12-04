@@ -81,6 +81,19 @@ class _MyHomePageState extends State<MyHomePage> {
                   ),
                 );
               },
+              child: const Text('Start Passport EKYC'),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) =>
+                        PassportResultPage(language: _language, isNFC: true),
+                  ),
+                );
+              },
               child: const Text('Start Passport NFC EKYC'),
             ),
             const SizedBox(height: 20),
